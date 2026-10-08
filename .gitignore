@@ -1,0 +1,29 @@
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Runtime data — never commit
+.env
+.env.local
+data/
+storage/jobs/
+storage/logos/
+storage/tmp/
+
+# Reference capture of the ORIGINAL live app (index.php, login.php,
+# assets/css/app.css, assets/js/app.js). This is someone else's source and
+# src/styles/app.css is recovered from it, so neither belongs in this repo.
+mirror/
+
+# Separate prototype app parked in this folder (has its own package.json)
+chhap/
+
+# Local verification output (screenshots, comparison renders, sample exports)
+preview/
+
+.DS_Store
+Thumbs.db
+npm-debug.log*
