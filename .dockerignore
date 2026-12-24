@@ -1,0 +1,17 @@
+node_modules
+.next
+.next-prev-*
+.git
+.gitignore
+.workbuddy-ai
+data
+storage
+static
+chhap
+mirror
+preview
+dev.log
+dev.err.log
+*.md
+.env
+.env.local
