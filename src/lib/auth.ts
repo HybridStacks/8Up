@@ -133,31 +133,41 @@ export function purgeExpiredSessions(): void {
 }
 
 /**
- * Fixed-window limiter for the login endpoint. In-memory by design — a single
- * process is assumed. Swap for a shared store if this is ever scaled out.
+ * Fixed-window limiter for the login endpoint, persisted in SQLite so it
+ * survives restarts and works across processes sharing the same DB.
  */
-const attempts = new Map<string, { count: number; resetAt: number }>();
 const MAX_ATTEMPTS = 8;
 const WINDOW_MS = 10 * 60_000;
 
 export function loginRateLimit(key: string): { ok: boolean; retryInSec: number } {
   const now = Date.now();
-  const entry = attempts.get(key);
+  const database = db();
+  const row = database
+    .prepare('SELECT count, reset_at FROM rate_limits WHERE key = ?')
+    .get(key) as { count: number; reset_at: number } | undefined;
 
-  if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
+  if (!row || row.reset_at <= now) {
+    database
+      .prepare('INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at')
+      .run(key, now + WINDOW_MS);
     return { ok: true, retryInSec: 0 };
   }
 
-  entry.count += 1;
-  if (entry.count > MAX_ATTEMPTS) {
-    return { ok: false, retryInSec: Math.ceil((entry.resetAt - now) / 1000) };
+  const count = row.count + 1;
+  database.prepare('UPDATE rate_limits SET count = ? WHERE key = ?').run(count, key);
+  if (count > MAX_ATTEMPTS) {
+    return { ok: false, retryInSec: Math.ceil((row.reset_at - now) / 1000) };
   }
   return { ok: true, retryInSec: 0 };
 }
 
 export function clearLoginRateLimit(key: string): void {
-  attempts.delete(key);
+  db().prepare('DELETE FROM rate_limits WHERE key = ?').run(key);
+}
+
+/** Periodic cleanup of expired rate-limit rows. */
+export function purgeRateLimits(): void {
+  db().prepare('DELETE FROM rate_limits WHERE reset_at <= ?').run(Date.now());
 }
 
 /**

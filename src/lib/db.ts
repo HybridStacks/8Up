@@ -80,6 +80,12 @@ function migrate(conn: DatabaseSync): void {
     );
     CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id, id DESC);
     CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      key        TEXT PRIMARY KEY,
+      count      INTEGER NOT NULL,
+      reset_at   INTEGER NOT NULL
+    );
   `);
 }
 

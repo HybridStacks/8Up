@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { currentUser, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
-import { handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
+import { csrfGuard, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
 import type { ThemeMode } from '@/lib/config';
 
 export const runtime = 'nodejs';
@@ -14,6 +14,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     const user = await currentUser();
     if (!user) return jsonOk({ message: 'Saved locally.' });
 

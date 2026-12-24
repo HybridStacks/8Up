@@ -7,6 +7,7 @@ import '@/styles/port.css';
 
 import { getAllSettings, db } from '@/lib/db';
 import { hexToRgbTriplet, safeBrandColor, shade } from '@/lib/color';
+import { ServiceWorkerRegister } from '@/components/providers/ServiceWorkerRegister';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,7 +20,14 @@ export function generateMetadata(): Metadata {
   return {
     title: `${s.site_title} — ${s.site_tagline}`,
     description: s.meta_description,
-    icons: { icon: '/favicon.svg' },
+    applicationName: s.site_title,
+    manifest: '/manifest.webmanifest',
+    appleWebApp: { capable: true, title: s.site_title, statusBarStyle: 'default' },
+    icons: {
+      icon: '/favicon.svg',
+      apple: '/apple-touch-icon.png',
+    },
+    other: { 'theme-color': '#059669' },
   };
 }
 
@@ -58,7 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: brandCss }} />
       </head>
-      <body className="theme-light">{children}</body>
+      <body className="theme-light">
+        <ServiceWorkerRegister />
+        {children}
+      </body>
     </html>
   );
 }

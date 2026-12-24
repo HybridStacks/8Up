@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { generateJob, GenerateError } from '@/lib/generate';
-import { handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
+import { csrfGuard, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
 import { currentUser } from '@/lib/auth';
 import { getSetting } from '@/lib/db';
 import { LIMITS, type GenerateKind } from '@/lib/config';
@@ -61,6 +61,8 @@ async function readBoundedJson(req: Request, maxBytes: number): Promise<Record<s
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     if (getSetting('allow_public_uploads', '1') !== '1') {
       const user = await currentUser();
       if (!user) return jsonFail('Public uploads are currently disabled.', 403);

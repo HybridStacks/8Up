@@ -4,7 +4,7 @@ import path from 'node:path';
 import { requireAdmin } from '@/lib/auth';
 import { getAllSettings, setSetting } from '@/lib/db';
 import { LOGOS_DIR } from '@/lib/config';
-import { handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
+import { csrfGuard, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
 import { hexToRgbTriplet } from '@/lib/color';
 import { assertRealImage, sniffImageMime } from '@/lib/image/pipeline';
 
@@ -33,6 +33,8 @@ const EDITABLE = new Set([
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     await requireAdmin();
     const body = (await req.json()) as Record<string, unknown>;
 

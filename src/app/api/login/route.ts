@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { login, loginRateLimit, clearLoginRateLimit, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
-import { clientKey, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
+import { clientKey, csrfGuard, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     const limitKey = clientKey(req);
     const limit = loginRateLimit(limitKey);
     if (!limit.ok) {

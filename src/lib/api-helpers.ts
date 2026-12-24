@@ -18,9 +18,44 @@ export function handleError(err: unknown): NextResponse {
   return jsonFail(process.env.NODE_ENV === 'production' ? 'Unexpected server error.' : message, 500);
 }
 
-/** Best-effort client identity for rate limiting. */
+/**
+ * Only honour forwarding headers when deployed behind a trusted reverse proxy
+ * (Coolify/Traefik, nginx). Otherwise a caller can forge x-forwarded-for to
+ * bypass login rate limiting. Default is untrusted → shared 'local' bucket.
+ */
+export const TRUST_PROXY = process.env.TRUST_HOST === '1' || process.env.TRUST_PROXY === '1';
+
 export function clientKey(req: Request): string {
+  if (!TRUST_PROXY) return 'local';
   const fwd = req.headers.get('x-forwarded-for');
-  const ip = fwd?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
-  return ip;
+  return fwd?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
+}
+
+/**
+ * Same-origin check for state-changing requests (CSRF defence in depth).
+ * Browsers send Origin on cross-site POST/PATCH/DELETE; reject any mismatch.
+ * Non-browser clients that omit Origin are allowed (they cannot carry an
+ * httpOnly SameSite=Lax session cookie cross-site anyway).
+ */
+export function csrfGuard(req: Request): NextResponse | null {
+  const origin = req.headers.get('origin');
+  if (!origin) return null;
+
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host.toLowerCase();
+  } catch {
+    return jsonFail('Invalid Origin header.', 403);
+  }
+
+  const host = (
+    (TRUST_PROXY ? req.headers.get('x-forwarded-host') : null) ||
+    req.headers.get('host') ||
+    ''
+  ).toLowerCase();
+
+  if (!host || originHost !== host) {
+    return jsonFail('Cross-origin request rejected.', 403);
+  }
+  return null;
 }

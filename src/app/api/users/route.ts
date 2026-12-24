@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/password';
-import { handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
+import { csrfGuard, handleError, jsonFail, jsonOk } from '@/lib/api-helpers';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -38,6 +38,8 @@ export async function GET(): Promise<NextResponse> {
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     const admin = await requireAdmin();
     const body = (await req.json()) as Record<string, unknown>;
 
@@ -71,6 +73,8 @@ export async function POST(req: Request): Promise<NextResponse> {
 
 export async function PATCH(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     const admin = await requireAdmin();
     const body = (await req.json()) as Record<string, unknown>;
     const id = Number(body.id);
@@ -113,6 +117,8 @@ export async function PATCH(req: Request): Promise<NextResponse> {
 
 export async function DELETE(req: Request): Promise<NextResponse> {
   try {
+    const blocked = csrfGuard(req);
+    if (blocked) return blocked;
     const admin = await requireAdmin();
     const id = Number(new URL(req.url).searchParams.get('id'));
     if (!Number.isInteger(id)) return jsonFail('Invalid user id.', 400);
