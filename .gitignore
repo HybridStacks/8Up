@@ -21,6 +21,10 @@ mirror/
 # Separate prototype app parked in this folder (has its own package.json)
 chhap/
 
+# Static app build output (host builds from static/)
+static/dist/
+static/_test-downloads/
+
 # Local verification output (screenshots, comparison renders, sample exports)
 preview/
 
