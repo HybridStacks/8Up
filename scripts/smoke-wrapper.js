@@ -1,4 +1,4 @@
-// Snapgrid pipeline smoke test wrapper
+// 8Up pipeline smoke test wrapper
 // Runs the smoke test with NODE_OPTIONS=--conditions=react-server so that
 // the 'import "server-only"' modules resolve to the no-op default export
 // instead of throwing.

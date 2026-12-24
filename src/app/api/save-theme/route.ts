@@ -25,7 +25,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     db().prepare('UPDATE users SET theme_mode = ? WHERE id = ?').run(mode as ThemeMode, user.id);
 
     const jar = await cookies();
-    jar.set('snapgrid_theme', mode, sessionCookieOptions);
+    jar.set('8up_theme', mode, sessionCookieOptions);
 
     return jsonOk({ message: 'Theme saved.' });
   } catch (err) {

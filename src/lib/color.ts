@@ -1,4 +1,4 @@
-/** "#2563eb" -> "37, 99, 235" for use inside rgba(var(--primary-rgb), ...). */
+/** "#059669" -> "5, 150, 105" for use inside rgba(var(--primary-rgb), ...). */
 export function hexToRgbTriplet(hex: string): string | null {
   const clean = hex.trim().replace(/^#/, '');
   const full =
@@ -29,7 +29,7 @@ export function shade(hex: string, amount: number): string {
   return '#' + out.map((c) => c.toString(16).padStart(2, '0')).join('');
 }
 
-const FALLBACK = '#2563eb';
+const FALLBACK = '#059669';
 
 export function safeBrandColor(value: string): string {
   return hexToRgbTriplet(value) ? value : FALLBACK;

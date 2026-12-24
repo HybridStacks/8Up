@@ -162,8 +162,8 @@ export async function buildDocx(
   });
 
   const doc = new Document({
-    title: opts.title ?? 'Snapgrid',
-    creator: 'Snapgrid',
+    title: opts.title ?? '8Up',
+    creator: '8Up',
     description: 'ID card print sheet - 2x4 grid on A4',
     features: { updateFields: true },
     sections,

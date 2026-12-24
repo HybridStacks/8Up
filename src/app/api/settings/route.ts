@@ -41,7 +41,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       let value = (body[key] as string).trim();
 
       if (key === 'brand_color' && !hexToRgbTriplet(value)) {
-        return jsonFail('Brand colour must be a hex value like #2563eb.', 400);
+        return jsonFail('Brand colour must be a hex value like #059669.', 400);
       }
       if (key === 'site_title' && !value) return jsonFail('Site title cannot be empty.', 400);
       if (key === 'login_path') {

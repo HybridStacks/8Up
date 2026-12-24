@@ -7,7 +7,7 @@ import { findJob } from '@/lib/jobs';
 import { DeleteJobButton } from '@/components/admin/DeleteJobButton';
 import { JobImage } from '@/components/admin/JobThumb';
 
-export const metadata = { title: 'Job — Snapgrid' };
+export const metadata = { title: 'Job — 8Up' };
 
 function formatDate(value: string): string {
   const d = new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`);

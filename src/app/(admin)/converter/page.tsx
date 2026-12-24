@@ -3,7 +3,7 @@ import { ConverterForm } from '@/components/converter/ConverterForm';
 import { requireUser } from '@/lib/auth';
 import { getSetting } from '@/lib/db';
 
-export const metadata = { title: 'Converter — Snapgrid' };
+export const metadata = { title: 'Converter — 8Up' };
 
 export default async function AdminConverterPage() {
   const user = await requireUser();

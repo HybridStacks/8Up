@@ -181,7 +181,7 @@ export function SettingsFormPanel({ initial }: { initial: SettingsForm }) {
                 />
               )}
               <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
-                {form.site_title || 'Snapgrid'}
+                {form.site_title || '8Up'}
               </span>
             </div>
 

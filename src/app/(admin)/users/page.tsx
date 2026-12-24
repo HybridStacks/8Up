@@ -5,7 +5,7 @@ import { requireAdminOrNull } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { UserRow } from '@/app/api/users/route';
 
-export const metadata = { title: 'Users \u2014 Snapgrid' };
+export const metadata = { title: 'Users \u2014 8Up' };
 
 export default async function UsersPage() {
   const user = await requireAdminOrNull();

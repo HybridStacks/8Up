@@ -1,4 +1,4 @@
-# Snapgrid — Project Blueprint
+# 8Up — Project Blueprint
 
 **Purpose:** Convert ID card images into print-ready documents (PDF/DOCX) with an 8-up 2×4 CR80 grid on A4.
 
@@ -12,7 +12,7 @@ This document describes the rebuilt Next.js/TypeScript implementation. All desig
 
 ## 1. Product Summary
 
-**Snapgrid** converts ID card images into print-ready documents.
+**8Up** converts ID card images into print-ready documents.
 
 Core flow: user uploads front + back ID images → optional auto-crop / enhancement / diagonal crossing-text watermark → server renders **8 copies in a 2×4 grid on A4** → downloads `.docx` and/or `.pdf`.
 
@@ -194,7 +194,7 @@ ADMIN_USERNAME=your_admin
 ADMIN_PASSWORD=strong_password
 # SESSION_COOKIE_SECURE=0   # only for local HTTP smoke tests
 # STORAGE_DIR=./storage
-# DATABASE_PATH=./data/idmatrix.db
+# DATABASE_PATH=./data/8up.db
 ```
 
 ---

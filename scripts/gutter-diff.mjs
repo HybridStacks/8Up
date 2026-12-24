@@ -29,7 +29,7 @@ function gutters(profile, bin) {
   return ones;
 }
 
-const orig = await profiles('preview/pdf-compare/grid/IDMatrix_20261006_062716_page1.png');
+const orig = await profiles('preview/pdf-compare/grid/original_page1.png');
 const ours = await profiles('preview/pdf-compare/grid/our_new_output_page1.png');
 console.log(`orig ${orig.W}x${orig.H} (${orig.rows.length} rows, ${orig.cols.length} cols)  ours ${ours.W}x${ours.H}`);
 

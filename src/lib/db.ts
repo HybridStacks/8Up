@@ -8,12 +8,12 @@ let instance: DatabaseSync | null = null;
  * Next.js dev hot-reload re-evaluates modules, so the handle is cached on
  * globalThis to avoid leaking file descriptors across recompiles.
  */
-const globalRef = globalThis as typeof globalThis & { __snapgridDb?: DatabaseSync };
+const globalRef = globalThis as typeof globalThis & { __8upDb?: DatabaseSync };
 
 export function db(): DatabaseSync {
   if (instance) return instance;
-  if (globalRef.__snapgridDb) {
-    instance = globalRef.__snapgridDb;
+  if (globalRef.__8upDb) {
+    instance = globalRef.__8upDb;
     return instance;
   }
 
@@ -28,7 +28,7 @@ export function db(): DatabaseSync {
   seed(conn);
 
   instance = conn;
-  globalRef.__snapgridDb = conn;
+  globalRef.__8upDb = conn;
   return conn;
 }
 
@@ -97,12 +97,12 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  site_title: 'Snapgrid',
-  site_tagline: 'ID Card Print System — ID Card Converter',
+  site_title: '8Up',
+  site_tagline: 'ID Snapshot to 8-Up PDF & Word Print Sheets',
   meta_description:
-    'Snapgrid — Convert ID card images to print-ready Word and PDF documents with 2x4 grid layout.',
+    '8Up — Convert ID card photos into print-ready PDF and Word sheets with 8 cards in a 2x4 CR80 grid on A4.',
   brand_color: '#059669',
-  footer_text: '© 2026 Snapgrid. All rights reserved.',
+  footer_text: '© 2026 8Up. All rights reserved.',
   logo_path: '',
   login_path: '/login',
   allow_public_uploads: '1',
@@ -133,13 +133,13 @@ function seed(conn: DatabaseSync): void {
   const password = process.env.ADMIN_PASSWORD || '';
   if (!username || !password) {
     console.warn(
-      '[snapgrid] no admin account seeded — set ADMIN_USERNAME and ADMIN_PASSWORD ' +
+      '[8up] no admin account seeded — set ADMIN_USERNAME and ADMIN_PASSWORD ' +
         'before first boot, then restart.',
     );
     return;
   }
   if (password.length < 8) {
-    console.warn('[snapgrid] ADMIN_PASSWORD is too short (< 8 chars); skipping admin seed.');
+    console.warn('[8up] ADMIN_PASSWORD is too short (< 8 chars); skipping admin seed.');
     return;
   }
 
@@ -151,7 +151,7 @@ function seed(conn: DatabaseSync): void {
     )
     .run(username, hashPassword(password), 'admin', 'dark');
 
-  console.log(`[snapgrid] seeded admin "${username}".`);
+  console.log(`[8up] seeded admin "${username}".`);
 }
 
 export function getSetting(key: string, fallback = ''): string {

@@ -28,7 +28,7 @@ export async function GET(
     const data = await readArtifact(id, `cards.${kind}`);
     if (!data) return jsonFail('Artifact file is missing from storage.', 410);
 
-    const safeTitle = job.job_title.replace(/[^\w\s-]/g, '').trim().slice(0, 50) || 'snapgrid';
+    const safeTitle = job.job_title.replace(/[^\w\s-]/g, '').trim().slice(0, 50) || '8up';
     const shortId = job.public_id.slice(0, 8);
     const filename = `${safeTitle.replace(/\s+/g, '-').toLowerCase()}-${shortId}.${kind}`;
 

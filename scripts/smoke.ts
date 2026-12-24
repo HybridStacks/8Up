@@ -16,7 +16,7 @@ import { buildPdf } from '../src/lib/document/pdf';
 import { buildDocx } from '../src/lib/document/docx';
 import { computeGrid, A4, DEFAULT_GRID } from '../src/lib/document/grid';
 
-const OUT = path.join(os.tmpdir(), 'snapgrid-smoke');
+const OUT = path.join(os.tmpdir(), '8up-smoke');
 fs.mkdirSync(OUT, { recursive: true });
 
 let failures = 0;
@@ -42,7 +42,7 @@ function syntheticCard(label: string): Promise<Buffer> {
 }
 
 async function main(): Promise<void> {
-  console.log('\nSnapgrid pipeline smoke test\n' + '='.repeat(48));
+  console.log('\n8Up pipeline smoke test\n' + '='.repeat(48));
 
   // ── 1. Decode + validate ────────────────────────────────────────────────
   console.log('\n[1] Decode and validate');

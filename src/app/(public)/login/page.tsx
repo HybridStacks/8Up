@@ -4,7 +4,7 @@ import { LoginForm } from '@/components/admin/LoginForm';
 import { currentUser } from '@/lib/auth';
 import { getAllSettings } from '@/lib/db';
 
-export const metadata = { title: 'Sign in — Snapgrid' };
+export const metadata = { title: 'Sign in — 8Up' };
 
 export default async function LoginPage() {
   if (await currentUser()) redirect('/dashboard');

@@ -20,7 +20,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = 'snapgrid_theme';
+const STORAGE_KEY = '8up_theme';
 
 export function ThemeProvider({
   initialTheme,

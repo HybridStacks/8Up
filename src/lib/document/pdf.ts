@@ -25,9 +25,9 @@ export async function buildPdf(sheets: Sheet[], opts: BuildPdfOptions = {}): Pro
   if (sheets.length === 0) throw new Error('No sheets to render.');
 
   const doc = await PDFDocument.create();
-  doc.setTitle(opts.title ?? 'Snapgrid');
-  doc.setProducer('Snapgrid');
-  doc.setCreator('Snapgrid');
+  doc.setTitle(opts.title ?? '8Up');
+  doc.setProducer('8Up');
+  doc.setCreator('8Up');
   // Fixed date keeps output byte-reproducible for the same inputs.
   doc.setCreationDate(new Date(0));
   doc.setModificationDate(new Date(0));

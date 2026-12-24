@@ -48,7 +48,7 @@ function Http($method, $url, $body, $session, $outFile) {
 
 $line = '=' * 58
 Write-Host ''
-Write-Host "Snapgrid end-to-end verification against $base"
+Write-Host "8Up end-to-end verification against $base"
 Write-Host $line
 
 # ---- 0. Build a realistic ID card payload ---------------------------------
@@ -95,7 +95,7 @@ $admin = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $r = Http POST "$base/api/login" (@{ username = 'admin'; password = 'admin123' } | ConvertTo-Json) $admin $null
 Check 'accepts seeded credentials' ($r.StatusCode -eq 200) "status $($r.StatusCode)"
 $cookie = ($r.Headers['Set-Cookie'] -join ';')
-Check 'issues a session cookie' ($cookie -match 'snapgrid_session') ($cookie -split ';')[0]
+Check 'issues a session cookie' ($cookie -match '8up_session') ($cookie -split ';')[0]
 Check 'session cookie is HttpOnly' ($cookie -match 'HttpOnly')
 $auth = $admin
 
@@ -144,8 +144,8 @@ Check 'returns a preview url' ([bool]$out.pdf_preview_url)
 $jobId = $out.job_id
 
 if ($jobId) {
-  $pdf = Join-Path $env:TEMP 'snapgrid-e2e.pdf'
-  $docx = Join-Path $env:TEMP 'snapgrid-e2e.docx'
+  $pdf = Join-Path $env:TEMP '8up-e2e.pdf'
+  $docx = Join-Path $env:TEMP '8up-e2e.docx'
   Http GET "$base$($out.pdf_url)" $null $null $pdf | Out-Null
   Http GET "$base$($out.docx_url)" $null $null $docx | Out-Null
 
@@ -163,7 +163,7 @@ if ($jobId) {
   $r = Http GET "$base/api/preview/$jobId" $null $null $null
   Check 'pdf preview is served inline' (($r.StatusCode -eq 200) -and ($r.Headers['Content-Type'] -match 'application/pdf')) "type $($r.Headers['Content-Type'])"
 
-  $thumb = Join-Path $env:TEMP 'snapgrid-e2e-thumb.jpg'
+  $thumb = Join-Path $env:TEMP '8up-e2e-thumb.jpg'
   Http GET "$base/api/thumb/$jobId/front" $null $auth $thumb | Out-Null
   $thumbOk = $false
   $thumbLen = 0
@@ -212,22 +212,22 @@ if ($jobId) {
 # ---- 7. Settings + users APIs --------------------------------------------
 Write-Host ''
 Write-Host '[7] Settings and user management'
-$r = Http POST "$base/api/settings" (@{ site_title = 'Snapgrid' } | ConvertTo-Json) $auth $null
+$r = Http POST "$base/api/settings" (@{ site_title = '8Up' } | ConvertTo-Json) $auth $null
 Check 'admin can save settings' (($r.Content | ConvertFrom-Json).success -eq $true)
 
 # Logo round trip. This used to 400 forever: the form posted the stored logo
 # URL back as if it were a freshly picked base64 file.
-$r = Http POST "$base/api/settings" (@{ site_title = 'Snapgrid'; logo_data_url = "data:image/png;base64,$b64" } | ConvertTo-Json) $auth $null
+$r = Http POST "$base/api/settings" (@{ site_title = '8Up'; logo_data_url = "data:image/png;base64,$b64" } | ConvertTo-Json) $auth $null
 Check 'admin can install a logo' (($r.Content | ConvertFrom-Json).success -eq $true) ($r.Content | ConvertFrom-Json).message
 
-$logo = Join-Path $env:TEMP 'snapgrid-logo.png'
+$logo = Join-Path $env:TEMP '8up-logo.png'
 Http GET "$base/api/brand/logo" $null $null $logo | Out-Null
 $logoOk = (Test-Path $logo) -and ((Get-Item $logo).Length -gt 500)
 Check 'stored logo is served' $logoOk ("{0} KB" -f [math]::Round((Get-Item $logo).Length / 1kb, 1))
 $r = Http GET "$base/api/brand/logo" $null $null $null
 Check 'logo Content-Type matches the bytes' ($r.Headers['Content-Type'] -eq 'image/png') "type $($r.Headers['Content-Type'])"
 
-$r = Http POST "$base/api/settings" (@{ site_title = 'Snapgrid' } | ConvertTo-Json) $auth $null
+$r = Http POST "$base/api/settings" (@{ site_title = '8Up' } | ConvertTo-Json) $auth $null
 Check 'saving again with no logo change still succeeds' (($r.Content | ConvertFrom-Json).success -eq $true) ($r.Content | ConvertFrom-Json).message
 
 $r = Http POST "$base/api/settings" (@{ logo_data_url = '' } | ConvertTo-Json) $auth $null
@@ -236,7 +236,7 @@ $r = Http GET "$base/api/brand/logo" $null $null $null
 Check 'cleared logo returns 404' ($r.StatusCode -eq 404) "status $($r.StatusCode)"
 
 $r = Http GET "$base/" $null $null $null
-Check 'branding change reaches the public page' ($r.Content -match 'Snapgrid')
+Check 'branding change reaches the public page' ($r.Content -match '8Up')
 
 $r = Http POST "$base/api/settings" (@{ brand_color = 'not-a-colour' } | ConvertTo-Json) $auth $null
 Check 'rejects an invalid brand colour' ($r.Ok -eq $false) ($r.Content | ConvertFrom-Json).message

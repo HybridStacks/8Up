@@ -14,7 +14,7 @@ export function handleError(err: unknown): NextResponse {
   if (err instanceof AuthError) return jsonFail(err.message, err.status);
 
   const message = err instanceof Error ? err.message : 'Unexpected server error.';
-  console.error('[snapgrid] unhandled error:', err);
+  console.error('[8up] unhandled error:', err);
   return jsonFail(process.env.NODE_ENV === 'production' ? 'Unexpected server error.' : message, 500);
 }
 

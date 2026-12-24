@@ -4,7 +4,7 @@ import { db } from './db';
 import { verifyPassword, newSessionId } from './password';
 import type { UserRole, ThemeMode } from './config';
 
-export const SESSION_COOKIE = 'snapgrid_session';
+export const SESSION_COOKIE = '8up_session';
 const SESSION_TTL_DAYS = 7;
 
 export interface AuthUser {

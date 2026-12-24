@@ -13,7 +13,7 @@ export const TMP_DIR = path.join(STORAGE_DIR, 'tmp');
 
 export const DATABASE_PATH = process.env.DATABASE_PATH
   ? path.resolve(process.env.DATABASE_PATH)
-  : path.join(ROOT, 'data', 'idmatrix.db');
+  : path.join(ROOT, 'data', '8up.db');
 
 /** Hard ceilings applied server-side. The client is never trusted. */
 export const LIMITS = {

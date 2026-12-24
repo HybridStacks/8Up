@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { requireUser } from '@/lib/auth';
 
-export const metadata = { title: 'Access denied \u2014 Snapgrid' };
+export const metadata = { title: 'Access denied \u2014 8Up' };
 
 export default async function ForbiddenPage() {
   const user = await requireUser().catch(() => null);

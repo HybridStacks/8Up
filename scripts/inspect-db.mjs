@@ -1,7 +1,7 @@
 // Compare job rows in SQLite against what /jobs renders.
 import { DatabaseSync } from 'node:sqlite';
 
-const dbPath = process.argv[2] || './data/idmatrix.db';
+const dbPath = process.argv[2] || './data/8up.db';
 const db = new DatabaseSync(dbPath);
 
 const rows = db

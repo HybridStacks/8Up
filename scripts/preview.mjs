@@ -63,7 +63,7 @@ try {
   await fetch(`${base}/api/settings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ site_title: 'Snapgrid', site_tagline: 'ID Card Print System - ID Card Converter' }),
+    body: JSON.stringify({ site_title: '8Up', site_tagline: 'ID Card Print System - ID Card Converter' }),
   });
 
   // 2. Seed one job so /jobs and the job detail page have content.

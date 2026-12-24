@@ -6,7 +6,7 @@ import { requireUser } from '@/lib/auth';
 import { jobStats, listJobs } from '@/lib/jobs';
 import { db } from '@/lib/db';
 
-export const metadata = { title: 'Dashboard — Snapgrid' };
+export const metadata = { title: 'Dashboard — 8Up' };
 
 function formatDate(value: string): string {
   const d = new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z');

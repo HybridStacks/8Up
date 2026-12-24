@@ -4,7 +4,7 @@ import { SettingsFormPanel } from '@/components/admin/SettingsFormPanel';
 import { requireAdminOrNull } from '@/lib/auth';
 import { getAllSettings } from '@/lib/db';
 
-export const metadata = { title: 'Settings \u2014 Snapgrid' };
+export const metadata = { title: 'Settings \u2014 8Up' };
 
 export default async function SettingsPage() {
   const user = await requireAdminOrNull();

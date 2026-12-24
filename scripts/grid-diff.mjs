@@ -13,7 +13,7 @@ async function binaryMask(png) {
 }
 
 const [orig, ours] = await Promise.all(
-  ['grid/IDMatrix_20261006_062716_page1.png', 'grid/our_new_output_page1.png']
+  ['grid/original_page1.png', 'grid/our_new_output_page1.png']
     .map((f) => binaryMask(`preview/pdf-compare/${f}`)),
 );
 console.log(`orig ${orig.w}x${orig.h}  ours ${ours.w}x${ours.h}`);

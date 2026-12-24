@@ -6,7 +6,7 @@ import { listJobs } from '@/lib/jobs';
 import { JobSearch } from '@/components/admin/JobSearch';
 import { JobImage } from '@/components/admin/JobThumb';
 
-export const metadata = { title: 'Jobs — Snapgrid' };
+export const metadata = { title: 'Jobs — 8Up' };
 
 const PAGE_SIZE = 25;
 
