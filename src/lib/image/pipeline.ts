@@ -2,6 +2,7 @@ import 'server-only';
 import sharp from 'sharp';
 import { LIMITS } from '@/lib/config';
 import { hexToRgbTriplet } from '@/lib/color';
+import { detectCardRegion } from './detect';
 
 export interface CrossingOptions {
   text: string;
@@ -160,13 +161,29 @@ export async function processImage(
   await assertRealImage(buffer);
 
   let current = await normalise(buffer);
-  if (opts.autoCrop) current = await trimBorder(current);
+  if (opts.autoCrop) {
+    const meta = await sharp(current).metadata();
+    const region = await detectCardRegion(current, meta.width!, meta.height!);
+    if (region) {
+      current = await sharp(current)
+        .extract({
+          left: region.bbox.left,
+          top: region.bbox.top,
+          width: region.bbox.width,
+          height: region.bbox.height,
+        })
+        .jpeg({ quality: 92, mozjpeg: true })
+        .toBuffer();
+    } else {
+      current = await trimBorder(current);
+    }
+  }
   if (opts.enhance) current = await enhanceImage(current);
 
-  const meta = await sharp(current).metadata();
-  if (!meta.width || !meta.height) throw new Error('Processing produced an empty image.');
+  const finalMeta = await sharp(current).metadata();
+  if (!finalMeta.width || !finalMeta.height) throw new Error('Processing produced an empty image.');
 
-  return { buffer: current, width: meta.width, height: meta.height };
+  return { buffer: current, width: finalMeta.width, height: finalMeta.height };
 }
 
 function escapeXml(value: string): string {

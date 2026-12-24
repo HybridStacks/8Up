@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   site_tagline: 'ID Card Print System — ID Card Converter',
   meta_description:
     'Snapgrid — Convert ID card images to print-ready Word and PDF documents with 2x4 grid layout.',
-  brand_color: '#2563eb',
+  brand_color: '#059669',
   footer_text: '© 2026 Snapgrid. All rights reserved.',
   logo_path: '',
   login_path: '/login',
@@ -127,8 +127,21 @@ function seed(conn: DatabaseSync): void {
   const count = conn.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number };
   if (count.n > 0) return;
 
-  const username = process.env.ADMIN_USERNAME?.trim() || 'admin';
-  const password = process.env.ADMIN_PASSWORD || 'admin123';
+  // Never seed a known default password: an unconfigured deployment must not
+  // be reachable with guessable credentials. Seed only when explicitly set.
+  const username = process.env.ADMIN_USERNAME?.trim() || '';
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!username || !password) {
+    console.warn(
+      '[snapgrid] no admin account seeded — set ADMIN_USERNAME and ADMIN_PASSWORD ' +
+        'before first boot, then restart.',
+    );
+    return;
+  }
+  if (password.length < 8) {
+    console.warn('[snapgrid] ADMIN_PASSWORD is too short (< 8 chars); skipping admin seed.');
+    return;
+  }
 
   // Lazy import avoids a cycle at module-eval time.
   const { hashPassword } = require('./password') as typeof import('./password');
@@ -138,10 +151,7 @@ function seed(conn: DatabaseSync): void {
     )
     .run(username, hashPassword(password), 'admin', 'dark');
 
-  console.warn(
-    `[snapgrid] seeded default admin "${username}". ` +
-      `Set ADMIN_USERNAME / ADMIN_PASSWORD before first boot in production.`,
-  );
+  console.log(`[snapgrid] seeded admin "${username}".`);
 }
 
 export function getSetting(key: string, fallback = ''): string {

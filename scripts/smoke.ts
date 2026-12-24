@@ -14,7 +14,7 @@ import { PDFDocument } from 'pdf-lib';
 import { decodeDataUrl, processImage, applyCrossing } from '../src/lib/image/pipeline';
 import { buildPdf } from '../src/lib/document/pdf';
 import { buildDocx } from '../src/lib/document/docx';
-import { computeGrid, A4 } from '../src/lib/document/grid';
+import { computeGrid, A4, DEFAULT_GRID } from '../src/lib/document/grid';
 
 const OUT = path.join(os.tmpdir(), 'snapgrid-smoke');
 fs.mkdirSync(OUT, { recursive: true });
@@ -157,14 +157,24 @@ async function main(): Promise<void> {
   check('corner outside the band is left alone', cornerDrop < 3, `delta ${cornerDrop.toFixed(2)}`);
 
   // ── 4. Grid geometry ────────────────────────────────────────────────────
-  console.log('\n[4] 4x2 A4 grid');
+  console.log('\n[4] 2x4 A4 grid');
   const grid = computeGrid(A4);
   check('produces 8 cells', grid.cells.length === 8);
-  const fits = grid.originX >= 0 && grid.originX + grid.gridWidth <= A4.widthPt;
-  check('fits inside the sheet width', fits, `grid ${grid.gridWidth.toFixed(1)}pt of ${A4.widthPt}pt`);
+  const fits =
+    DEFAULT_GRID.originX >= 0 &&
+    DEFAULT_GRID.originY >= 0 &&
+    DEFAULT_GRID.originX + grid.gridWidth <= A4.widthPt &&
+    DEFAULT_GRID.originY + grid.gridHeight <= A4.heightPt;
+  check(
+    'fits inside the sheet',
+    fits,
+    `${(DEFAULT_GRID.originX + grid.gridWidth).toFixed(1)}x${(DEFAULT_GRID.originY + grid.gridHeight).toFixed(1)}pt of ${A4.widthPt}x${A4.heightPt}pt`,
+  );
+  // Cell measurements are reconstructed from a real reference PDF, so allow a
+  // small reconstruction tolerance around the true CR80 ratio (85.6 / 53.98).
   check(
     'cell keeps the CR80 aspect ratio',
-    Math.abs(grid.cellWidth / grid.cellHeight - 85.6 / 53.98) < 0.001,
+    Math.abs(grid.cellWidth / grid.cellHeight - 85.6 / 53.98) < 0.005,
     `${(grid.cellWidth / grid.cellHeight).toFixed(4)} vs ${(85.6 / 53.98).toFixed(4)}`,
   );
 

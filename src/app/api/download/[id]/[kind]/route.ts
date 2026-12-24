@@ -12,7 +12,7 @@ const MIME: Record<string, string> = {
 
 export async function GET(
   _req: Request,
-  ctx: { params: Promise<{ id: string; kind: string }> },
+  ctx: { params: Promise<{ id: string; kind: string }> }
 ): Promise<NextResponse> {
   try {
     const { id, kind } = await ctx.params;
@@ -28,8 +28,9 @@ export async function GET(
     const data = await readArtifact(id, `cards.${kind}`);
     if (!data) return jsonFail('Artifact file is missing from storage.', 410);
 
-    const safeTitle = job.job_title.replace(/[^\w\s-]/g, '').trim().slice(0, 60) || 'snapgrid';
-    const filename = `${safeTitle.replace(/\s+/g, '-').toLowerCase()}.${kind}`;
+    const safeTitle = job.job_title.replace(/[^\w\s-]/g, '').trim().slice(0, 50) || 'snapgrid';
+    const shortId = job.public_id.slice(0, 8);
+    const filename = `${safeTitle.replace(/\s+/g, '-').toLowerCase()}-${shortId}.${kind}`;
 
     return new NextResponse(new Uint8Array(data), {
       headers: {

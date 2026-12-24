@@ -24,6 +24,16 @@ chhap/
 # Local verification output (screenshots, comparison renders, sample exports)
 preview/
 
+# Local dev logs, build backups, agent workspace data
+dev.log
+dev.err.log
+.next-prev-*/
+.workbuddy-ai/
+
+# Stray local capture files in storage root
+storage/*.pdf
+storage/*.png
+
 .DS_Store
 Thumbs.db
 npm-debug.log*

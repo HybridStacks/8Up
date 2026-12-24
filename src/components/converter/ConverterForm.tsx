@@ -379,29 +379,6 @@ export function ConverterForm({
         </div>
       </div>
 
-      {showTitleField && (
-        <div className="card mb-3">
-          <div className="card-header">
-            <i className="bi bi-tag me-2" aria-hidden="true" />
-            Job Details
-          </div>
-          <div className="card-body">
-            <label className="form-label" htmlFor="jobTitle">
-              Job title
-            </label>
-            <input
-              id="jobTitle"
-              className="form-control"
-              maxLength={120}
-              placeholder={`Job — ${new Date().toLocaleString()}`}
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
-            />
-            <small className="text-muted">Used to name the generated files.</small>
-          </div>
-        </div>
-      )}
-
       <CropperModal
         open={cropSide !== null}
         side={cropSide}
