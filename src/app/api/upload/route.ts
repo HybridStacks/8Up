@@ -95,6 +95,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       crossingSize: num(raw.crossing_size),
       crossingOpacity: num(raw.crossing_opacity),
       crossingBold: bool(raw.crossing_bold),
+      copies: num(raw.copies),
       userId: (await currentUser())?.id ?? null,
     });
 

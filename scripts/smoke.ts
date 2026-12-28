@@ -8,13 +8,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import sharp from 'sharp';
 import { PDFDocument } from 'pdf-lib';
 
 import { decodeDataUrl, processImage, applyCrossing } from '../src/lib/image/pipeline';
 import { buildPdf } from '../src/lib/document/pdf';
 import { buildDocx } from '../src/lib/document/docx';
-import { computeGrid, A4, DEFAULT_GRID } from '../src/lib/document/grid';
+import { computeGrid, cardCellOrder, A4, DEFAULT_GRID } from '../src/lib/document/grid';
 
 const OUT = path.join(os.tmpdir(), '8up-smoke');
 fs.mkdirSync(OUT, { recursive: true });
@@ -193,6 +194,42 @@ async function main(): Promise<void> {
 
   const single = await buildPdf([{ label: 'Front', image: crossed }]);
   check('single-side job makes one page', (await PDFDocument.load(single)).getPageCount() === 1);
+
+  // 1 copy: one card on the left of the front page, one on the right of the back page.
+  const firstImageX = (ops: string): number => {
+    const m = ops.match(/1 0 0 1 ([\d.]+) [\d.]+ cm/);
+    return m ? Number(m[1]) : NaN;
+  };
+  const pageOps = (doc: PDFDocument, index: number): string => {
+    const stream = doc.getPage(index).node.Contents().lookup(0);
+    return zlib.inflateSync(Buffer.from(stream.getContents())).toString('latin1');
+  };
+  const oneCopy = await PDFDocument.load(pdf);
+  const frontX = firstImageX(pageOps(oneCopy, 0));
+  const backX = firstImageX(pageOps(oneCopy, 1));
+  const layout1 = computeGrid(A4, DEFAULT_GRID);
+  const expectedFrontX = layout1.cells[cardCellOrder(DEFAULT_GRID.columns, DEFAULT_GRID.rows, false)[0]!]!.x;
+  const expectedBackX = layout1.cells[cardCellOrder(DEFAULT_GRID.columns, DEFAULT_GRID.rows, true)[0]!]!.x;
+  check('1 copy: front card on left column', Math.abs(frontX - expectedFrontX) < 0.01 && frontX < A4.widthPt / 2, `x=${frontX.toFixed(2)}`);
+  check('1 copy: back card on right column', Math.abs(backX - expectedBackX) < 0.01 && backX > A4.widthPt / 2, `x=${backX.toFixed(2)}`);
+
+  // 2 copies: front cards sit side by side in the same row (col 1 + col 2).
+  const twoCopies = await PDFDocument.load(await buildPdf(sheets, { copies: 2 }));
+  const twoFrontOps = pageOps(twoCopies, 0);
+  const twoPositions = [...twoFrontOps.matchAll(/1 0 0 1 ([\d.]+) ([\d.]+) cm/g)]
+    .map((m) => ({ x: Number(m[1]), y: Number(m[2]) }))
+    .filter((p) => p.x > 0);
+  check(
+    '2 copies: front cards side by side in one row',
+    twoPositions.length === 2 && Math.abs(twoPositions[0]!.y - twoPositions[1]!.y) < 0.01
+      && twoPositions[0]!.x < twoPositions[1]!.x
+      && Math.abs(twoPositions[0]!.x - expectedFrontX) < 0.01,
+    twoPositions.map((p) => `(${p.x.toFixed(1)},${p.y.toFixed(1)})`).join(' '),
+  );
+
+  // 9 copies: 2 pages per side (8 + 1), interleaved front/back => 4 pages.
+  const nineCopies = await PDFDocument.load(await buildPdf(sheets, { copies: 9 }));
+  check('9 copies: 4 pages (2 front + 2 back)', nineCopies.getPageCount() === 4, `${nineCopies.getPageCount()} pages`);
 
   fs.writeFileSync(path.join(OUT, 'smoke.pdf'), pdf);
 

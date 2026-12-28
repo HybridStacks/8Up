@@ -15,6 +15,7 @@ export interface GenerateRequest {
   crossingSize?: number;
   crossingOpacity?: number;
   crossingBold: boolean;
+  copies?: number;
 }
 
 export interface GenerateResult {
@@ -54,17 +55,16 @@ export async function generateInBrowser(req: GenerateRequest): Promise<GenerateR
   }
 
   const title = req.jobTitle?.trim() || '8Up';
+  const copies = clamp(req.copies ?? 1, 1, 50, 1);
   const result: GenerateResult = {
-    message: sheets.length === 2
-      ? `Done — front and back sheet${req.generate === 'docx' ? '' : 's'} generated.`
-      : `Done — ${sheets[0]?.label ?? 'ID'} side generated.`,
+    message: `Done — ${copies} ${copies === 1 ? 'copy' : 'copies'} of ${sheets.length === 2 ? 'front and back' : (sheets[0]?.label ?? 'ID')} generated.`,
   };
 
   if (req.generate === 'docx' || req.generate === 'both') {
-    result.docxBlob = await buildDocx(sheets, { title });
+    result.docxBlob = await buildDocx(sheets, { title, copies });
   }
   if (req.generate === 'pdf' || req.generate === 'both') {
-    const bytes = await buildPdf(sheets, { title });
+    const bytes = await buildPdf(sheets, { title, copies });
     result.pdfBlob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
   }
 

@@ -104,9 +104,9 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   site_title: '8Up',
-  site_tagline: 'ID Snapshot to 8-Up PDF & Word Print Sheets',
+  site_tagline: 'ID Card Print',
   meta_description:
-    '8Up — Convert ID card photos into print-ready PDF and Word sheets with 8 cards in a 2x4 CR80 grid on A4.',
+    '8Up — ID Card Print. Turn ID card photos into print-ready PDF and Word sheets with 8 cards in a 2x4 CR80 grid on A4, with selectable copies.',
   brand_color: '#059669',
   footer_text: '© 2026 8Up. All rights reserved.',
   logo_path: '',

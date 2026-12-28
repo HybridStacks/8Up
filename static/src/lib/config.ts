@@ -33,7 +33,7 @@ export interface PublicSettings {
 
 export const DEFAULT_SETTINGS: PublicSettings = {
   site_title: '8Up',
-  site_tagline: 'ID Snapshot to 8-Up PDF & Word Print Sheets',
+  site_tagline: 'ID Card Print',
   brand_color: '#059669',
   footer_text: '© 2026 8Up. All rights reserved.',
   crossing_presets: CROSSING_PRESETS,

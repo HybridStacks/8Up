@@ -133,32 +133,33 @@ function Shell() {
   return (
     <AppProviders initialTheme={'light' as ThemeMode} canPersist={false}>
       <header className="public-topbar">
+        <div className="brand-logo-slot">
+          <img src="./logo.svg" alt="8Up logo" className="brand-logo" />
+        </div>
         <div className="brand">
-          <i className="bi bi-grid-3x3-gap-fill brand-icon" aria-hidden="true" />
-          <span className="brand-name">{settings.site_title}</span>
+          <div className="brand-lockup">
+            <div className="brand-line">
+              <span className="brand-name">{settings.site_title}</span>
+              <span className="brand-tagline">ID Card Print</span>
+            </div>
+            <span className="brand-subtitle">Print-ready PDF &amp; Word sheets · 100% local in your browser</span>
+          </div>
         </div>
         <div className="nav-actions">
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline-secondary settings-toggle"
             onClick={() => setShowSettings((v) => !v)}
             title="Local settings"
+            aria-label="Local settings"
           >
-            <i className="bi bi-gear me-1" aria-hidden="true" />Settings
+            <i className="bi bi-gear" aria-hidden="true" /><span className="settings-label">Settings</span>
           </button>
           <ThemeToggleButton id="publicThemeToggle" icon={<ThemeIcon which="public" />} />
         </div>
       </header>
 
       <div className="public-main">
-        <div className="public-hero animate-in">
-          <p>
-            Upload your ID card front &amp; back images to generate a print-ready document with 8
-            copies arranged in a 2&times;4 grid on A4 paper. Everything runs locally in your browser —
-            your images are never uploaded.
-          </p>
-        </div>
-
         <ConverterForm presets={settings.crossing_presets} />
 
         {showSettings && (

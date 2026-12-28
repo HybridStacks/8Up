@@ -81,6 +81,7 @@ export function ConverterForm({
   });
   const [autoCrop, setAutoCrop] = useState(false);
   const [enhance, setEnhance] = useState(false);
+  const [copies, setCopies] = useState(1);
   const [jobTitle, setJobTitle] = useState(initialTitle ?? '');
   const [cropSide, setCropSide] = useState<Side | null>(null);
   const [result, setResult] = useState<ResultLinks | null>(null);
@@ -100,6 +101,7 @@ export function ConverterForm({
       next = { ...next, preset: presets[0] ?? '' };
     }
     setCrossing(next);
+    setResult(null);
   };
 
   const onFile = useCallback(
@@ -134,6 +136,7 @@ export function ConverterForm({
       try {
         const next = await rotateDataUrl(current);
         setImages((prev) => ({ ...prev, [side]: next }));
+        setResult(null);
         showToast('Image rotated.', 'success');
       } catch {
         showToast('Could not rotate that image.', 'danger');
@@ -187,6 +190,7 @@ export function ConverterForm({
             crossing_size: crossing.size,
             crossing_opacity: crossing.opacity,
             crossing_bold: crossing.bold,
+            copies,
           }),
         });
 
@@ -239,8 +243,14 @@ export function ConverterForm({
         window.clearTimeout(timeout);
       }
     },
-    [images, crossing, autoCrop, enhance, jobTitle, isAuthenticated, showToast, showLoading, hideLoading, router],
+    [images, crossing, autoCrop, enhance, copies, jobTitle, isAuthenticated, showToast, showLoading, hideLoading, router],
   );
+
+  const setCopiesClamped = (value: number) => {
+    if (!Number.isFinite(value)) return;
+    setCopies(Math.min(50, Math.max(1, Math.round(value))));
+    setResult(null);
+  };
 
   const hasImages = Boolean(images.front || images.back);
 
@@ -296,7 +306,7 @@ export function ConverterForm({
               className={`opt-toggle${autoCrop ? ' is-on' : ''}`}
               aria-pressed={autoCrop}
               title={autoCrop ? 'Click to turn auto crop off' : 'Click to turn auto crop on'}
-              onClick={() => setAutoCrop((v) => !v)}
+              onClick={() => { setAutoCrop((v) => !v); setResult(null); }}
             >
               <i className="bi bi-crop" aria-hidden="true" />
               <span className="opt-label">Auto Edge Crop</span>
@@ -308,7 +318,7 @@ export function ConverterForm({
               className={`opt-toggle${enhance ? ' is-on' : ''}`}
               aria-pressed={enhance}
               title={enhance ? 'Click to turn enhance off' : 'Click to turn enhance on'}
-              onClick={() => setEnhance((v) => !v)}
+              onClick={() => { setEnhance((v) => !v); setResult(null); }}
             >
               <i className="bi bi-magic" aria-hidden="true" />
               <span className="opt-label">Magic Enhance</span>
@@ -321,63 +331,97 @@ export function ConverterForm({
 
         <div className="col-md-6">
           <div className="opt-actions animate-in animate-delay-4">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={!hasImages || disabled}
-              onClick={() => void generate('docx')}
-            >
-              <i className="bi bi-file-earmark-word me-1" aria-hidden="true" /> Generate Word
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline-primary btn-sm"
-              disabled={!hasImages || disabled}
-              onClick={() => void generate('pdf')}
-            >
-              <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" /> Generate PDF
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline-primary btn-sm"
-              disabled={!hasImages || disabled}
-              onClick={() => void generate('both')}
-            >
-              <i className="bi bi-files me-1" aria-hidden="true" /> Generate Both
-            </button>
+            <div className="copies-picker">
+              <div className="copies-picker-head">
+                <i className="bi bi-files" aria-hidden="true" />
+                <span className="opt-label">Copies</span>
+                <small>{copies} {copies === 1 ? 'card' : 'cards'} · front + back</small>
+              </div>
+              <div className="copies-stepper" role="group" aria-label="Number of copies">
+                <button
+                  type="button"
+                  className="stepper-btn"
+                  aria-label="Decrease copies"
+                  disabled={copies <= 1}
+                  onClick={() => setCopiesClamped(copies - 1)}
+                >
+                  <i className="bi bi-dash-lg" aria-hidden="true" />
+                </button>
+                <input
+                  type="number"
+                  className="stepper-input"
+                  min={1}
+                  max={50}
+                  value={copies}
+                  aria-label="Copies"
+                  onChange={(e) => setCopiesClamped(Number(e.target.value))}
+                />
+                <button
+                  type="button"
+                  className="stepper-btn"
+                  aria-label="Increase copies"
+                  disabled={copies >= 50}
+                  onClick={() => setCopiesClamped(copies + 1)}
+                >
+                  <i className="bi bi-plus-lg" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
-            <button
-              type="button"
-              className="btn btn-success btn-sm"
-              disabled={!result?.docxUrl}
-              onClick={() => result?.docxUrl && triggerDownload(result.docxUrl)}
-            >
-              <i className="bi bi-download me-1" aria-hidden="true" /> Download Word
-            </button>
-            <button
-              type="button"
-              className="btn btn-success btn-sm"
-              disabled={!result?.pdfUrl}
-              onClick={() => result?.pdfUrl && triggerDownload(result.pdfUrl)}
-            >
-              <i className="bi bi-download me-1" aria-hidden="true" /> Download PDF
-            </button>
-            <button
-              type="button"
-              className="btn btn-success btn-sm"
-              disabled={!result}
-              onClick={() => {
-                if (result?.docxUrl) triggerDownload(result.docxUrl);
-                if (result?.pdfUrl) {
-                  window.setTimeout(() => triggerDownload(result.pdfUrl!), 350);
-                }
-              }}
-            >
-              <i className="bi bi-download me-1" aria-hidden="true" /> Download Both
-            </button>
+            <div className="generate-buttons">
+              <button
+                type="button"
+                className="btn btn-primary btn-generate"
+                disabled={!hasImages || disabled}
+                onClick={() => void generate('pdf')}
+              >
+                <i className="bi bi-file-earmark-pdf" aria-hidden="true" />
+                <span>Generate &amp; Download PDF</span>
+                <small>auto-saved</small>
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-generate"
+                disabled={!hasImages || disabled}
+                onClick={() => void generate('docx')}
+              >
+                <i className="bi bi-file-earmark-word" aria-hidden="true" />
+                <span>Generate &amp; Download Word</span>
+                <small>auto-saved</small>
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {result && (
+        <div className="generate-result animate-in" role="status">
+          <div className="generate-result-text">
+            <i className="bi bi-check-circle-fill me-2" aria-hidden="true" />
+            Ready — download again if needed:
+          </div>
+          <div className="generate-result-actions">
+            {result.pdfUrl && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary"
+                onClick={() => triggerDownload(result.pdfUrl!)}
+              >
+                <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" /> PDF
+              </button>
+            )}
+            {result.docxUrl && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary"
+                onClick={() => triggerDownload(result.docxUrl!)}
+              >
+                <i className="bi bi-file-earmark-word me-1" aria-hidden="true" /> Word
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <CropperModal
         open={cropSide !== null}

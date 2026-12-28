@@ -12,12 +12,14 @@ import {
   VerticalAlign,
   WidthType,
 } from 'docx';
-import { A4, computeGrid, DEFAULT_GRID, type GridOptions } from './grid';
+import { A4, cardCellOrder, computeGrid, DEFAULT_GRID, type GridOptions } from './grid';
 import type { Sheet } from './pdf';
 
 export interface BuildDocxOptions {
   title?: string;
   grid?: GridOptions;
+  /** Number of card copies (front + back pairs), 1–50, default 1. */
+  copies?: number;
 }
 
 const TWIPS_PER_PT = 20;
@@ -36,6 +38,7 @@ const CUT = { style: BorderStyle.DASHED, size: 6, color: '000000' };
 export async function buildDocx(sheets: Sheet[], opts: BuildDocxOptions = {}): Promise<Blob> {
   if (sheets.length === 0) throw new Error('No sheets to render.');
 
+  const copies = Math.min(50, Math.max(1, Math.round(opts.copies ?? 1) || 1));
   const grid = opts.grid ?? DEFAULT_GRID;
   const layout = computeGrid(A4, grid);
 
@@ -53,16 +56,39 @@ export async function buildDocx(sheets: Sheet[], opts: BuildDocxOptions = {}): P
   const cardRowsTw = cellHTw * grid.rows;
   const gutterTwUsed = Math.floor((contentHTw - cardRowsTw - trailingTw) / (grid.rows - 1));
   const leftoverTw = contentHTw - cardRowsTw - gutterTwUsed * (grid.rows - 1);
-  const pxW = Math.max(1, Math.round(layout.cellWidth * PX_PER_PT));
-  const pxH = Math.max(1, Math.round(layout.cellHeight * PX_PER_PT));
+  // Inline Word images sit on the text baseline, so an image filling the exact
+  // cell height leaves zero room for baseline/descent and gets clipped at the
+  // top. Inset slightly (keeps the card within the CR80 cell) and use a tiny
+  // default font + atLeast line rule so the whole image is always visible.
+  const IMAGE_INSET = 0.96;
+  const pxW = Math.max(1, Math.round(layout.cellWidth * PX_PER_PT * IMAGE_INSET));
+  const pxH = Math.max(1, Math.round(layout.cellHeight * PX_PER_PT * IMAGE_INSET));
 
-  const sections = sheets.map((sheet) => {
+  const perPage = grid.columns * grid.rows;
+  const totalPages = Math.ceil(copies / perPage);
+
+  // Duplex order: for each page, emit front side then back side. Each side
+  // fills only `count` cells in column-first order (mirrored for back), so
+  // one copy lands on the left of the front page and the right of the back page.
+  interface PageSpec { sheet: Sheet; count: number }
+  const specs: PageSpec[] = [];
+  for (let p = 0; p < totalPages; p += 1) {
+    const count = Math.min(perPage, copies - p * perPage);
+    for (const sheet of sheets) specs.push({ sheet, count });
+  }
+
+  const sections = specs.map(({ sheet, count }) => {
+    const isBack = sheet.label === 'Back';
+    const order = cardCellOrder(grid.columns, grid.rows, isBack);
+    const filled = new Set(order.slice(0, count));
+
     const rows: TableRow[] = [];
     for (let r = 0; r < grid.rows; r += 1) {
       const cardCells = Array.from({ length: grid.columns }, (_, c) => {
         const borders = c === 0
           ? { ...NO_BORDERS, bottom: r < grid.rows - 1 ? CUT : NO_BORDER, right: c < grid.columns - 1 ? CUT : NO_BORDER }
           : { ...NO_BORDERS, bottom: r < grid.rows - 1 ? CUT : NO_BORDER };
+        const hasImage = filled.has(r * grid.columns + c);
         return new TableCell({
           width: { size: colWidthTw, type: WidthType.DXA },
           margins: {
@@ -75,14 +101,16 @@ export async function buildDocx(sheets: Sheet[], opts: BuildDocxOptions = {}): P
           children: [
             new Paragraph({
               alignment: AlignmentType.CENTER,
-              spacing: { before: 0, after: 0, line: cellHTw, lineRule: 'exact' },
-              children: [
-                new ImageRun({
-                  data: sheet.image,
-                  type: 'jpg',
-                  transformation: { width: pxW, height: pxH },
-                }),
-              ],
+              spacing: { before: 0, after: 0, line: cellHTw, lineRule: 'atLeast' },
+              children: hasImage
+                ? [
+                    new ImageRun({
+                      data: sheet.image,
+                      type: 'jpg',
+                      transformation: { width: pxW, height: pxH },
+                    }),
+                  ]
+                : [],
             }),
           ],
         });
@@ -139,6 +167,11 @@ export async function buildDocx(sheets: Sheet[], opts: BuildDocxOptions = {}): P
     creator: '8Up',
     description: 'ID card print sheet - 2x4 grid on A4',
     features: { updateFields: true },
+    styles: {
+      default: {
+        document: { run: { size: 2 } }, // 1pt — minimal baseline descent under inline images
+      },
+    },
     sections,
   });
 

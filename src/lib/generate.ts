@@ -38,6 +38,7 @@ export interface GenerateRequest {
   crossingSize?: number;
   crossingOpacity?: number;
   crossingBold: boolean;
+  copies?: number;
   userId: number | null;
 }
 
@@ -123,24 +124,23 @@ export async function generateJob(req: GenerateRequest): Promise<GenerateResult>
       sheets.push({ label, image: printable, width: processed.width, height: processed.height });
     }
 
+    const copies = clamp(req.copies ?? 1, 1, 50, 1);
     const artifacts: { docx?: string; pdf?: string } = {};
 
     if (req.generate === 'docx' || req.generate === 'both') {
-      const docx = await buildDocx(sheets, { title: jobTitle });
+      const docx = await buildDocx(sheets, { title: jobTitle, copies });
       artifacts.docx = await writeArtifact(publicId, 'cards.docx', docx);
     }
 
     if (req.generate === 'pdf' || req.generate === 'both') {
-      const pdf = await buildPdf(sheets, { title: jobTitle });
+      const pdf = await buildPdf(sheets, { title: jobTitle, copies });
       artifacts.pdf = await writeArtifact(publicId, 'cards.pdf', Buffer.from(pdf));
     }
 
     attachArtifacts(publicId, artifacts);
     await pruneUserJobs(req.userId);
 
-    const message = sheets.length === 2
-      ? `Done — front and back sheet${req.generate === 'docx' ? '' : 's'} generated.`
-      : `Done — ${sheets[0]?.label ?? 'ID'} side generated.`;
+    const message = `Done — ${copies} ${copies === 1 ? 'copy' : 'copies'} of ${sheets.length === 2 ? 'front and back' : `${sheets[0]?.label ?? 'ID'} side`} generated.`;
 
     return {
       publicId,

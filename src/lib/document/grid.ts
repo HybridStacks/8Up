@@ -75,6 +75,27 @@ export interface GridLayout {
   cells: Cell[];
 }
 
+/**
+ * Order in which card slots are filled across one sheet, row by row
+ * (left to right across the columns, then down to the next row).
+ * Back sheets mirror the columns (right to left) so that under a duplex flip
+ * each front card lines up with its back card.
+ * Examples on a 2x4 grid:
+ *   1 copy -> front at top-left (col 1), back at top-right (col 2)
+ *   2 copies -> front cards side by side in row 1 (col 1 + col 2),
+ *               back cards mirrored in row 1 (col 2 + col 1)
+ */
+export function cardCellOrder(columns: number, rows: number, mirror: boolean): number[] {
+  const order: number[] = [];
+  for (let row = 0; row < rows; row += 1) {
+    for (let c = 0; c < columns; c += 1) {
+      const col = mirror ? columns - 1 - c : c;
+      order.push(row * columns + col);
+    }
+  }
+  return order;
+}
+
 export function computeGrid(
   sheet: { widthPt: number; heightPt: number },
   opts: GridOptions = DEFAULT_GRID,

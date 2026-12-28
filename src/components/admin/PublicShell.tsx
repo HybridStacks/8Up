@@ -28,22 +28,26 @@ export function PublicShell({
   return (
     <>
       <header className="public-topbar">
+        <Link href="/" className="brand-logo-slot" aria-label="8Up home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoSrc || '/logo.svg'} alt="8Up logo" className="brand-logo" />
+        </Link>
         <Link href="/" className="brand">
-          {logoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoSrc} alt="" className="brand-logo" />
-          ) : (
-            <i className="bi bi-grid-3x3-gap-fill brand-icon" aria-hidden="true" />
-          )}
-          <span className="brand-name">{settings.site_title}</span>
+          <span className="brand-lockup">
+            <span className="brand-line">
+              <span className="brand-name">{settings.site_title}</span>
+              <span className="brand-tagline">ID Card Print</span>
+            </span>
+            <span className="brand-subtitle">Print-ready PDF &amp; Word sheets · 2&times;4 CR80 on A4</span>
+          </span>
         </Link>
 
         <div className="nav-actions">
           <ThemeToggleButton id="publicThemeToggle" icon={<ThemeIcon which="public" />} />
           {showAdminLink && (
-            <Link href={settings.login_path || '/login'} className="btn btn-sm btn-outline-primary">
-              <i className="bi bi-box-arrow-in-right me-1" aria-hidden="true" />
-              Admin
+            <Link href={settings.login_path || '/login'} className="btn btn-sm btn-outline-primary admin-link" aria-label="Admin login" title="Admin login">
+              <i className="bi bi-box-arrow-in-right" aria-hidden="true" />
+              <span className="admin-label">Admin</span>
             </Link>
           )}
         </div>

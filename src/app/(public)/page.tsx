@@ -21,13 +21,6 @@ export default async function PublicConverterPage() {
 
   return (
     <PublicShell showAdminLink={!user}>
-      <div className="public-hero animate-in">
-        <p>
-          Upload your ID card front &amp; back images to generate a print-ready document with 8
-          copies arranged in a 2&times;4 grid on A4 paper.
-        </p>
-      </div>
-
       <ConverterForm
         presets={presets}
         disabled={disabled}
