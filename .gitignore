@@ -41,3 +41,12 @@ storage/*.png
 .DS_Store
 Thumbs.db
 npm-debug.log*
+
+# Android (Gradle project under android/)
+android/.gradle/
+android/local.properties
+android/.kotlin/
+android/app/build/
+android/build/
+android/app/src/main/assets/web/
+android/captures/

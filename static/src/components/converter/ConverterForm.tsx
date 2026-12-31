@@ -43,8 +43,40 @@ async function rotateDataUrl(dataUrl: string): Promise<string> {
 
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 
-/** Saves a generated Blob locally via an object URL. */
+/** Native export bridge exposed by the Android WebView shell. */
+interface AndroidExportBridge {
+  saveBase64(name: string, mime: string, base64: string): void;
+}
+
+function readBlobAsBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? '');
+      const comma = dataUrl.indexOf(',');
+      resolve(comma >= 0 ? dataUrl.slice(comma + 1) : '');
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read file'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** Saves a generated Blob locally: native share/save on Android, else browser download. */
 function triggerDownload(blob: Blob, filename: string): void {
+  const bridge = (window as unknown as { AndroidExport?: AndroidExportBridge }).AndroidExport;
+  if (bridge) {
+    void readBlobAsBase64(blob)
+      .then((base64) => bridge.saveBase64(filename, blob.type || 'application/octet-stream', base64))
+      .catch(() => {
+        /* fall back to the <a download> path below */
+        downloadViaAnchor(blob, filename);
+      });
+    return;
+  }
+  downloadViaAnchor(blob, filename);
+}
+
+function downloadViaAnchor(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -1,0 +1,177 @@
+name: Create GitHub Release
+
+# Mirrors GitHub's "New release" form as a manual workflow:
+#   • select an existing tag, or create a new tag on publish
+#   • release title
+#   • generated notes from a previous tag, or a custom description
+#   • attach binaries (file selection at run time, or the built APK)
+#   • release label (None by default)
+#   • mark as pre-release when not production ready
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_mode:
+        description: "Tag"
+        type: choice
+        default: existing
+        options:
+          - existing
+          - new
+      tag:
+        description: "Existing tag to release (when Tag = existing)"
+        type: string
+        required: false
+      new_tag:
+        description: "New tag to create on publish, e.g. v1.2.0 (when Tag = new)"
+        type: string
+        required: false
+      target:
+        description: "Branch or commit for the new tag (when Tag = new)"
+        type: string
+        default: main
+        required: false
+      title:
+        description: "Release title (empty = GitHub generated)"
+        type: string
+        required: false
+      notes_mode:
+        description: "Release notes"
+        type: choice
+        default: generate
+        options:
+          - generate
+          - custom
+      previous_tag:
+        description: "Previous tag to generate notes from (empty = latest release)"
+        type: string
+        required: false
+      notes:
+        description: "Custom release description (when Release notes = custom)"
+        type: string
+        required: false
+      label:
+        description: "Release label"
+        type: choice
+        default: none
+        options:
+          - none
+          - major
+          - minor
+          - patch
+          - bugfix
+          - hotfix
+          - feature
+          - breaking
+          - documentation
+          - maintenance
+      assets:
+        description: "Local asset file paths to upload (one per line) — file selection"
+        type: string
+        required: false
+        default: android/app/build/outputs/apk/debug/app-debug.apk
+      prerelease:
+        description: "Mark as a pre-release (not production ready)"
+        type: boolean
+        default: false
+      draft:
+        description: "Save as draft"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch tags
+        run: git fetch --tags --force
+
+      - name: Validate inputs
+        id: validate
+        shell: bash
+        env:
+          TAG_MODE: ${{ inputs.tag_mode }}
+          TAG: ${{ inputs.tag }}
+          NEW_TAG: ${{ inputs.new_tag }}
+          NOTES_MODE: ${{ inputs.notes_mode }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          if [ "$TAG_MODE" = "existing" ]; then
+            if [ -z "$TAG" ]; then
+              echo "::error::Tag = existing requires an existing tag in 'tag'."; exit 1
+            fi
+            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              echo "::error::Tag '$TAG' does not exist. Use Tag = new to create it on publish."; exit 1
+            fi
+            RESOLVED="$TAG"
+          else
+            if [ -z "$NEW_TAG" ]; then
+              echo "::error::Tag = new requires 'new_tag'."; exit 1
+            fi
+            if git rev-parse -q --verify "refs/tags/$NEW_TAG" >/dev/null; then
+              echo "::error::Tag '$NEW_TAG' already exists. Use Tag = existing."; exit 1
+            fi
+            RESOLVED="$NEW_TAG"
+          fi
+          if [ "$NOTES_MODE" = "custom" ] && [ -z "$NOTES" ]; then
+            echo "::error::Release notes = custom requires a description."; exit 1
+          fi
+          echo "resolved_tag=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag: $RESOLVED"
+
+      - name: Create tag (Tag = new)
+        if: inputs.tag_mode == 'new'
+        shell: bash
+        env:
+          NEW_TAG: ${{ inputs.new_tag }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$NEW_TAG" -m "Release $NEW_TAG" "${TARGET:-main}"
+          git push origin "refs/tags/$NEW_TAG"
+
+      - name: Create GitHub Release
+        id: ghrelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.validate.outputs.resolved_tag }}
+          name: ${{ inputs.title }}
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}
+          generate_release_notes: ${{ inputs.notes_mode == 'generate' }}
+          previous_tag: ${{ inputs.notes_mode == 'generate' && inputs.previous_tag || '' }}
+          body: ${{ inputs.notes_mode == 'custom' && inputs.notes || '' }}
+          # Drafts and pre-releases cannot be "latest"; only stable releases qualify.
+          make_latest: ${{ inputs.draft == false && inputs.prerelease == false }}
+          files: ${{ inputs.assets }}
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply release label
+        if: inputs.label != 'none'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.validate.outputs.resolved_tag }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          # GitHub Releases have no native label field, so the chosen label is
+          # written as a standard footer line in the release description.
+          body="$(gh release view "$TAG" --json body --jq .body)"
+          if [ -z "$body" ]; then body=""; fi
+          printf '%s\n\n---\n**Release label:** `%s`\n' "$body" "$LABEL" > /tmp/release-body.md
+          gh release edit "$TAG" --notes-file /tmp/release-body.md
