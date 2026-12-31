@@ -91,6 +91,24 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        // Release signing is supplied from the environment (never committed):
+        //   EIGHTUP_KEYSTORE_FILE, EIGHTUP_KEYSTORE_PASSWORD, EIGHTUP_KEY_ALIAS
+        // When they are absent the release build stays unsigned, so CI and
+        // local debug builds keep working without a keystore.
+        val keystorePath = System.getenv("EIGHTUP_KEYSTORE_FILE")
+        val keystorePassword = System.getenv("EIGHTUP_KEYSTORE_PASSWORD")
+        val keyAlias = System.getenv("EIGHTUP_KEY_ALIAS") ?: "eightup"
+        if (!keystorePath.isNullOrBlank() && !keystorePassword.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                this.keyAlias = keyAlias
+                keyPassword = keystorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -98,6 +116,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
