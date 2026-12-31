@@ -1,0 +1,34 @@
+{
+    "apps": [
+        {
+            "id": "com.hybridstack.eightup",
+            "url": "https://github.com/HybridStacks/8Up",
+            "author": "HybridStacks",
+            "name": "8Up",
+            "installedVersion": null,
+            "latestVersion": "",
+            "apkUrls": "[]",
+            "otherAssetUrls": "[]",
+            "preferredApkIndex": 0,
+            "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"\",\"appAuthor\":\"\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"dontSortReleasesList\":false}",
+            "lastUpdateCheck": null,
+            "pinned": false,
+            "disabled": false,
+            "categories": [],
+            "releaseDate": null,
+            "changeLog": null,
+            "releaseUrl": null,
+            "overrideSource": null,
+            "allowIdChange": false,
+            "pendingRepoRenameUrl": null,
+            "apkSizeBytes": null,
+            "latestVersionChangedAt": null,
+            "consecutiveFailedChecks": 0,
+            "isArchived": null,
+            "newerReleasesFilteredOut": null,
+            "updateHealthEnabled": true,
+            "updateHealthDismissedVersion": null,
+            "skippedVersion": null
+        }
+    ]
+}
